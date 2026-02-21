@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">📋 Todo Management</span>
+    <div>
+        <span class="text-white me-3">
+            Role: <strong><%= role %></strong>
+        </span>
+        <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <!-- ADMIN FORM -->
+    <% if(role === "admin"){ %>
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h5 class="mb-3">➕ Tạo Task</h5>
+            <form action="/add-task" method="POST">
+                <div class="mb-3">
+                    <input name="title" class="form-control" placeholder="Tên công việc" required>
+                </div>
+
+                <label class="fw-bold">Phân công cho:</label>
+                <div class="row">
+                    <% users.forEach(user => { %>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="assignedTo" 
+                                       value="<%= user._id %>">
+                                <label class="form-check-label">
+                                    <%= user.username %>
+                                </label>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <button class="btn btn-primary mt-3">Tạo Task</button>
+            </form>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- PROGRESS -->
+    <%
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+    %>
+
+    <div class="mb-4">
+        <h5>📊 Tiến độ hoàn thành: <%= percent %>%</h5>
+        <div class="progress">
+            <div class="progress-bar bg-success" 
+                 role="progressbar" 
+                 style="width: <%= percent %>%;">
+                <%= percent %>%
+            </div>
+        </div>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5>📌 Danh sách công việc</h5>
+
+            <% if(tasks.length === 0){ %>
+                <p class="text-muted">Chưa có task nào.</p>
+            <% } %>
+
+            <ul class="list-group">
+                <% tasks.forEach(task => { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <% if(task.completed){ %>
+                                <span class="text-decoration-line-through text-success fw-bold">
+                                    ✔ <%= task.title %>
+                                </span>
+                            <% } else { %>
+                                <span><%= task.title %></span>
+                            <% } %>
+
+                            <br>
+                            <small class="text-muted">
+                                Người tạo: <%= task.user?.username %>
+                            </small>
+
+                            <br>
+                            <small>
+                                Được giao:
+                                <% task.assignedTo.forEach(u => { %>
+                                    <span class="badge bg-secondary">
+                                        <%= u.username %>
+                                    </span>
+                                <% }) %>
+                            </small>
+                        </div>
+
+                        <div>
+                            <% if(!task.completed){ %>
+                                <form action="/complete/<%= task._id %>" method="POST" class="d-inline">
+                                    <button class="btn btn-success btn-sm">
+                                        Hoàn thành
+                                    </button>
+                                </form>
+                            <% } %>
+
+                            <form action="/delete/<%= task._id %>" method="POST" class="d-inline">
+                                <button class="btn btn-danger btn-sm">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+
+                    </li>
+                <% }) %>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
